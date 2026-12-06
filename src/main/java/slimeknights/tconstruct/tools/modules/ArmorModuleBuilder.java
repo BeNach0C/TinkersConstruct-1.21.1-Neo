@@ -11,7 +11,7 @@ public interface ArmorModuleBuilder<T> {
    * This is identical values to those used in {@link net.minecraft.world.item.ArmorMaterials}{@code #HEALTH_FUNCTION_FOR_TYPE},
    * though as a public array (using ordinals from {@link ArmorItem.Type} as the indices.
    */
-  int[] MAX_DAMAGE_ARRAY = {11, 16, 15, 13};
+  int[] MAX_DAMAGE_ARRAY = {11, 16, 15, 13, 16};
   /** Factor for use alongside {@link #MAX_DAMAGE_ARRAY} for shields. */
   int SHIELD_DAMAGE = 22;
 

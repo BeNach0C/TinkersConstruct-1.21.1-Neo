@@ -50,6 +50,7 @@ public interface InventoryTickModifierHook {
         for (ModifierEntry entry : modifiers) {
           entry.getHook(ModifierHooks.INVENTORY_TICK).onInventoryTick(tool, entry, worldIn, living, itemSlot, isSelected, isHeld, stack);
         }
+        tool.syncStack();
       }
     }
   }

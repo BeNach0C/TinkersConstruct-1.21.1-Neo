@@ -88,7 +88,7 @@ public record SlotInChargeModule(TinkerDataKey<SlotInCharge> key, @Nullable TagK
 
   /** Tracker to determine which slot should be in charge */
   public static class SlotInCharge {
-    private final int[] levels = new int[6];
+    private final int[] levels = new int[EquipmentSlot.values().length];
     @Getter
     private int totalLevel = 0;
     @Getter
@@ -119,6 +119,10 @@ public record SlotInChargeModule(TinkerDataKey<SlotInCharge> key, @Nullable TagK
           inCharge = armorSlot;
           return;
         }
+      }
+      if (levels[EquipmentSlot.BODY.getFilterFlag()] > 0) {
+        inCharge = EquipmentSlot.BODY;
+        return;
       }
       // if none, find a hand slot
       for (EquipmentSlot hand : InteractionHandler.HAND_SLOTS) {

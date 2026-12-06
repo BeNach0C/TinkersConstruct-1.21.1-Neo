@@ -439,7 +439,13 @@ public final class TinkerModifiers extends TinkerModule {
 
   // logic handlers - used as modifier traits
   /** Handles the fluid tank logic for any fluid using modifiers. */
-  public static final StaticModifier<Modifier> tankHandler = MODIFIERS.register("tank_handler", () -> ModuleHookMap.builder()/* .addModule(new TankModule(ToolTankHelper.TANK_HELPER)) */.modifier().build());
+  public static final StaticModifier<Modifier> tankHandler = MODIFIERS.register("tank_handler", () -> ModuleHookMap.builder()
+    .addModule(new TankModule(ToolTankHelper.TANK_HELPER))
+    .addModule(new TankInteractionModule(null))
+    .modifier()
+    .levelDisplay(ModifierLevelDisplay.NO_LEVELS)
+    .priority(300)
+    .build());
   /** Handles the energy bar for Forge Energy using modifiers. */
   public static final StaticModifier<Modifier> energyHandler = MODIFIERS.register("energy_handler", EnergyHandlerModifier::new);
   /** Handles the logic for eating tools. */

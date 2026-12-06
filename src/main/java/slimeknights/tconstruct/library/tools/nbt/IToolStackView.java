@@ -84,4 +84,7 @@ public interface IToolStackView extends IToolContext {
   default int getFreeSlots(SlotType type) {
     return getPersistentData().getSlots(type) + getVolatileData().getSlots(type);
   }
+
+  /** Syncs stack state back to source item stack if applicable */
+  default void syncStack() {}
 }

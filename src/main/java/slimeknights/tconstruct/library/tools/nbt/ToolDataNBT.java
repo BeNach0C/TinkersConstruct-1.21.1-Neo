@@ -3,6 +3,8 @@ package slimeknights.tconstruct.library.tools.nbt;
 import net.minecraft.nbt.CompoundTag;
 import slimeknights.tconstruct.library.tools.SlotType;
 
+import javax.annotation.Nullable;
+
 /**
  * Extension of {@link ModDataNBT} adding support for modifier slots.
  * Typically, slots are only directly modifiable by the tool, though all contexts are free to view them.
@@ -12,6 +14,10 @@ public class ToolDataNBT extends ModDataNBT {
 
   protected ToolDataNBT(CompoundTag nbt) {
     super(nbt);
+  }
+
+  protected ToolDataNBT(CompoundTag nbt, @Nullable Runnable onModified) {
+    super(nbt, onModified);
   }
 
   @Override
@@ -30,6 +36,7 @@ public class ToolDataNBT extends ModDataNBT {
     } else {
       getData().putInt(type.getName(), value);
     }
+    markModified();
   }
 
   /**
@@ -51,5 +58,15 @@ public class ToolDataNBT extends ModDataNBT {
    */
   public static ToolDataNBT readFromNBT(CompoundTag data) {
     return new ToolDataNBT(data);
+  }
+
+  /**
+   * Parses the mod data from NBT with modified callback
+   * @param data  data
+   * @param onModified  callback
+   * @return  Parsed mod data
+   */
+  public static ToolDataNBT readFromNBT(CompoundTag data, @Nullable Runnable onModified) {
+    return new ToolDataNBT(data, onModified);
   }
 }

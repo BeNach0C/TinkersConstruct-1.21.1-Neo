@@ -372,6 +372,7 @@ public class ModifiableArmorItem extends ArmorItem implements IModifiableDisplay
         for (ModifierEntry entry : modifiers) {
           entry.getHook(ModifierHooks.INVENTORY_TICK).onInventoryTick(tool, entry, levelIn, living, itemSlot, isSelected, isCorrectSlot, stack);
         }
+        tool.syncStack();
       }
     }
   }

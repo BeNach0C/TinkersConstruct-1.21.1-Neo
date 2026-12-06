@@ -279,7 +279,7 @@ public class MaterialStatsModule implements ToolStatsHook, ToolTraitHook, ToolMa
   /** Builder for armor */
   public static class ArmorBuilder implements ArmorModuleBuilder<MaterialStatsModule> {
     private final List<ArmorItem.Type> slotTypes;
-    private final Builder[] builders = new Builder[4];
+    private final Builder[] builders = new Builder[ArmorItem.Type.values().length];
 
     private ArmorBuilder(List<ArmorItem.Type> slotTypes) {
       this.slotTypes = slotTypes;

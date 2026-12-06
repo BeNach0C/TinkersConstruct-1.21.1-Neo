@@ -77,7 +77,7 @@ public record AttributeModule(String unique, Attribute attribute, Operation oper
 
   /** Converts a list of slots to an array of UUIDs at each index */
   public static UUID[] slotsToUUIDs(String name, Collection<EquipmentSlot> slots) {
-    UUID[] slotUUIDs = new UUID[6];
+    UUID[] slotUUIDs = new UUID[EquipmentSlot.values().length];
     for (EquipmentSlot slot : slots) {
       slotUUIDs[slot.getFilterFlag()] = getUUID(name, slot);
     }
@@ -88,7 +88,8 @@ public record AttributeModule(String unique, Attribute attribute, Operation oper
   public static Set<EquipmentSlot> uuidsToSlots(UUID[] uuids) {
     Set<EquipmentSlot> set = EnumSet.noneOf(EquipmentSlot.class);
     for (EquipmentSlot slot : EquipmentSlot.values()) {
-      if (uuids[slot.getFilterFlag()] != null) {
+      int flag = slot.getFilterFlag();
+      if (flag < uuids.length && uuids[flag] != null) {
         set.add(slot);
       }
     }
@@ -102,7 +103,8 @@ public record AttributeModule(String unique, Attribute attribute, Operation oper
   /** Gets the id for this slot */
   @Nullable
   private ResourceLocation getSlotId(EquipmentSlot slot) {
-    UUID uuid = slotUUIDs[slot.getFilterFlag()];
+    int flag = slot.getFilterFlag();
+    UUID uuid = flag < slotUUIDs.length ? slotUUIDs[flag] : null;
     return uuid != null ? ResourceLocation.fromNamespaceAndPath("tconstruct", "attr_" + unique.replace(':', '_').replace('.', '_') + "_" + slot.getName()) : null;
   }
 

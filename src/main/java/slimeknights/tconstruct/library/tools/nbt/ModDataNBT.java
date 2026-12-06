@@ -9,6 +9,7 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceLocation;
 
+import javax.annotation.Nullable;
 import java.util.function.BiFunction;
 
 /**
@@ -21,20 +22,35 @@ public class ModDataNBT implements IModDataView {
   /** Compound representing modifier data */
   @Getter(AccessLevel.PROTECTED)
   private final CompoundTag data;
+  @Nullable
+  @EqualsAndHashCode.Exclude
+  private Runnable onModified;
+
+  public ModDataNBT(CompoundTag data, @Nullable Runnable onModified) {
+    this.data = data;
+    this.onModified = onModified;
+  }
 
   protected ModDataNBT(CompoundTag data) {
-    this.data = data;
+    this(data, null);
+  }
+
+  public ModDataNBT() {
+    this(new CompoundTag(), null);
+  }
+
+  public void setOnModified(@Nullable Runnable onModified) {
+    this.onModified = onModified;
+  }
+
+  protected void markModified() {
+    if (onModified != null) {
+      onModified.run();
+    }
   }
 
   public CompoundTag getCompound() {
     return this.data;
-  }
-
-  /**
-   * Creates a new mod data containing empty data
-   */
-  public ModDataNBT() {
-    this(new CompoundTag());
   }
 
   @Override
@@ -65,6 +81,7 @@ public class ModDataNBT implements IModDataView {
    */
   public void put(ResourceLocation name, Tag nbt) {
     data.put(name.toString(), nbt);
+    markModified();
   }
 
   /**
@@ -74,6 +91,7 @@ public class ModDataNBT implements IModDataView {
    */
   public void putInt(ResourceLocation name, int value) {
     data.putInt(name.toString(), value);
+    markModified();
   }
 
   /**
@@ -83,6 +101,7 @@ public class ModDataNBT implements IModDataView {
    */
   public void putBoolean(ResourceLocation name, boolean value) {
     data.putBoolean(name.toString(), value);
+    markModified();
   }
 
   /**
@@ -92,6 +111,7 @@ public class ModDataNBT implements IModDataView {
    */
   public void putFloat(ResourceLocation name, float value) {
     data.putFloat(name.toString(), value);
+    markModified();
   }
 
   /**
@@ -101,6 +121,7 @@ public class ModDataNBT implements IModDataView {
    */
   public void putString(ResourceLocation name, String value) {
     data.putString(name.toString(), value);
+    markModified();
   }
 
   /**
@@ -109,6 +130,7 @@ public class ModDataNBT implements IModDataView {
    */
   public void remove(ResourceLocation name) {
     data.remove(name.toString());
+    markModified();
   }
 
 
@@ -126,6 +148,7 @@ public class ModDataNBT implements IModDataView {
   public void copyFrom(CompoundTag data) {
     this.data.getAllKeys().clear();
     this.data.merge(data);
+    markModified();
   }
 
   /**
@@ -135,5 +158,15 @@ public class ModDataNBT implements IModDataView {
    */
   public static ModDataNBT readFromNBT(CompoundTag data) {
     return new ModDataNBT(data);
+  }
+
+  /**
+   * Parses the data from NBT with modified callback
+   * @param data  data
+   * @param onModified  callback
+   * @return  Parsed mod data
+   */
+  public static ModDataNBT readFromNBT(CompoundTag data, @Nullable Runnable onModified) {
+    return new ModDataNBT(data, onModified);
   }
 }

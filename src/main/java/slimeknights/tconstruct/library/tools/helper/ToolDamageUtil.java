@@ -133,6 +133,7 @@ public class ToolDamageUtil {
       amount = entry.getHook(ModifierHooks.TOOL_DAMAGE).beforeDamageTool(tool, entry, amount, entity, stack, cause);
       // if no more damage, done
       if (amount <= 0) {
+        tool.syncStack();
         return false;
       }
     }

@@ -88,9 +88,9 @@ public record PlatingMaterialStats(MaterialStatType<?> getType, int durability, 
   @Setter
   @Accessors(fluent = true)
   public static class Builder implements ArmorShieldModuleBuilder<PlatingMaterialStats> {
-    private final int[] durability = new int[4];
+    private final int[] durability = new int[ArmorItem.Type.values().length];
     private int shieldDurability = 0;
-    private final float[] armor = new float[4];
+    private final float[] armor = new float[ArmorItem.Type.values().length];
     private float toughness = 0;
     private float knockbackResistance = 0;
 

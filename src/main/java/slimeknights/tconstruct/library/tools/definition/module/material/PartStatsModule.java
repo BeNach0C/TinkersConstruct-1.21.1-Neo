@@ -105,7 +105,7 @@ public class PartStatsModule extends MaterialStatsModule implements ToolPartsHoo
   /** Builder for armor */
   public static class ArmorBuilder implements ArmorModuleBuilder<PartStatsModule> {
     private final List<ArmorItem.Type> slotTypes;
-    private final Builder[] builders = new Builder[4];
+    private final Builder[] builders = new Builder[ArmorItem.Type.values().length];
 
     private ArmorBuilder(List<ArmorItem.Type> slotTypes) {
       this.slotTypes = slotTypes;
