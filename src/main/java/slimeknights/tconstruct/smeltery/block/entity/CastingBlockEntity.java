@@ -17,6 +17,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -100,7 +101,9 @@ public abstract class CastingBlockEntity extends TableBlockEntity implements Wor
   /** Name of the current recipe, fetched from Tag. Used since Tag is read before recipe manager access */
   private ResourceLocation recipeName;
   /** Cache recipe to reduce time during recipe lookups. Not saved to Tag */
-  private ICastingRecipe lastCastingRecipe;
+  private RecipeHolder<ICastingRecipe> lastCastingRecipe;
+  /** True when a non-empty tank was loaded from disk without a saved recipe ID */
+  private boolean needsRecipeRecovery = false;
   /** Last recipe output for client side display */
   private ItemStack lastOutput = null;
   /** If true, this block is allowed to cast without a cast */
@@ -286,7 +289,17 @@ public abstract class CastingBlockEntity extends TableBlockEntity implements Wor
     // TODO: should consider the case where the tank has fluid, but there is no current recipe
     // would like to avoid doing a recipe lookup every tick, so need some way to handle the case of no recipe found, ideally without fluid voiding
     if (currentRecipe == null) {
-      return;
+      if (!tank.isEmpty()) {
+        if (recipeName != null) {
+          loadRecipe(level, recipeName);
+        } else if (needsRecipeRecovery) {
+          needsRecipeRecovery = false;
+          recoverRecipe(level);
+        }
+      }
+      if (currentRecipe == null) {
+        return;
+      }
     }
     // fully filled
     FluidStack currentFluid = tank.getFluid();
@@ -296,8 +309,9 @@ public abstract class CastingBlockEntity extends TableBlockEntity implements Wor
         if (!currentRecipe.matches(castingInventory, level)) {
           // if lost our recipe or the recipe needs more fluid then we have, we are done
           // will come around later for the proper fluid amount
-          currentRecipe = findCastingRecipe();
-          recipeName = null;
+          RecipeHolder<ICastingRecipe> holder = findCastingRecipeHolder();
+          currentRecipe = holder != null ? holder.value() : null;
+          recipeName = holder != null ? holder.id() : null;
           if (currentRecipe == null || currentRecipe.getFluidAmount(castingInventory) > currentFluid.getAmount()) {
             timer = 0;
             updateAnalogSignal();
@@ -348,16 +362,40 @@ public abstract class CastingBlockEntity extends TableBlockEntity implements Wor
   }
 
   @Nullable
-  private ICastingRecipe findCastingRecipe() {
+  private RecipeHolder<ICastingRecipe> findCastingRecipeHolder() {
     if (level == null) return null;
-    if (this.lastCastingRecipe != null && this.lastCastingRecipe.matches(castingInventory, level)) {
+    if (this.lastCastingRecipe != null && this.lastCastingRecipe.value().matches(castingInventory, level)) {
       return this.lastCastingRecipe;
     }
-    ICastingRecipe castingRecipe = level.getRecipeManager().getRecipeFor(this.castingType, castingInventory, level).map(net.minecraft.world.item.crafting.RecipeHolder::value).orElse(null);
-    if (castingRecipe != null) {
-      this.lastCastingRecipe = castingRecipe;
+    RecipeHolder<ICastingRecipe> holder = level.getRecipeManager().getRecipeFor(this.castingType, castingInventory, level).orElse(null);
+    if (holder != null) {
+      this.lastCastingRecipe = holder;
     }
-    return castingRecipe;
+    return holder;
+  }
+
+  /** Recovers the active casting recipe when a non-empty tank was loaded without a saved recipe ID */
+  private void recoverRecipe(Level level) {
+    FluidStack fluid = tank.getFluid();
+    if (fluid.isEmpty()) {
+      return;
+    }
+    castingInventory.setFluid(fluid);
+    castingInventory.useInput();
+    RecipeHolder<ICastingRecipe> holder = findCastingRecipeHolder();
+    if (holder != null) {
+      ICastingRecipe recipe = holder.value();
+      this.currentRecipe = recipe;
+      this.recipeName = holder.id();
+      this.lastOutput = null;
+      int needed = recipe.getFluidAmount(castingInventory);
+      if (needed > 0) {
+        tank.setCapacity(needed);
+      }
+      if (fluid.getAmount() >= tank.getCapacity()) {
+        coolingTime = Math.max(0, recipe.getCoolingTime(castingInventory));
+      }
+    }
   }
 
 
@@ -407,11 +445,13 @@ public abstract class CastingBlockEntity extends TableBlockEntity implements Wor
         return 0;
       }
       castingInventory.useInput();
-      ICastingRecipe castingRecipe = findCastingRecipe();
-      if (castingRecipe != null) {
+      RecipeHolder<ICastingRecipe> holder = findCastingRecipeHolder();
+      if (holder != null) {
+        ICastingRecipe castingRecipe = holder.value();
         if (action == FluidAction.EXECUTE) {
           this.currentRecipe = castingRecipe;
-          this.recipeName = null;
+          this.recipeName = holder.id();
+          this.needsRecipeRecovery = false;
           this.lastOutput = null;
         }
         return castingRecipe.getFluidAmount(castingInventory);
@@ -419,11 +459,13 @@ public abstract class CastingBlockEntity extends TableBlockEntity implements Wor
     } else {
       // if we have an output and no input, try using that as the input
       castingInventory.useOutput();
-      ICastingRecipe castingRecipe = findCastingRecipe();
-      if (castingRecipe != null) {
+      RecipeHolder<ICastingRecipe> holder = findCastingRecipeHolder();
+      if (holder != null) {
+        ICastingRecipe castingRecipe = holder.value();
         if (action == FluidAction.EXECUTE) {
           this.currentRecipe = castingRecipe;
-          this.recipeName = null;
+          this.recipeName = holder.id();
+          this.needsRecipeRecovery = false;
           this.lastOutput = null;
           // move output to input slot, prevents removing and ensures item is reduced properly
           setItem(INPUT, getItem(OUTPUT));
@@ -443,6 +485,7 @@ public abstract class CastingBlockEntity extends TableBlockEntity implements Wor
     timer = 0;
     currentRecipe = null;
     recipeName = null;
+    needsRecipeRecovery = false;
     lastOutput = null;
     castingInventory.setFluid(FluidStack.EMPTY);
     tank.reset();
@@ -453,6 +496,13 @@ public abstract class CastingBlockEntity extends TableBlockEntity implements Wor
   public void onContentsChanged() {
     // start timer
     FluidStack fluidStack = tank.getFluid();
+    if (currentRecipe == null && !fluidStack.isEmpty() && level != null && !level.isClientSide) {
+      if (recipeName != null) {
+        loadRecipe(level, recipeName);
+      } else {
+        recoverRecipe(level);
+      }
+    }
     if (fluidStack.getAmount() >= tank.getCapacity() && currentRecipe != null) {
       castingInventory.setFluid(fluidStack);
       coolingTime = Math.max(0, currentRecipe.getCoolingTime(castingInventory));
@@ -555,16 +605,24 @@ public abstract class CastingBlockEntity extends TableBlockEntity implements Wor
   private void loadRecipe(Level level, ResourceLocation name) {
     // if the tank is empty, ignore old recipe
     FluidStack fluid = tank.getFluid();
-    if(!fluid.isEmpty()) {
+    if (!fluid.isEmpty()) {
       // fetch recipe by name
-      RecipeHelper.getRecipe(level.getRecipeManager(), name, ICastingRecipe.class).ifPresent(recipe -> {
+      Optional<ICastingRecipe> found = RecipeHelper.getRecipe(level.getRecipeManager(), name, ICastingRecipe.class);
+      if (found.isPresent()) {
+        ICastingRecipe recipe = found.get();
         this.currentRecipe = recipe;
+        this.recipeName = name;
+        this.needsRecipeRecovery = false;
         castingInventory.setFluid(fluid);
+        castingInventory.useInput();
         tank.setCapacity(recipe.getFluidAmount(castingInventory));
         if (fluid.getAmount() >= tank.getCapacity()) {
-          coolingTime = recipe.getCoolingTime(castingInventory);
+          coolingTime = Math.max(0, recipe.getCoolingTime(castingInventory));
         }
-      });
+      } else {
+        this.recipeName = null;
+        recoverRecipe(level);
+      }
     }
   }
 
@@ -572,9 +630,13 @@ public abstract class CastingBlockEntity extends TableBlockEntity implements Wor
   public void setLevel(Level pLevel) {
     super.setLevel(pLevel);
     // if we have a recipe name, swap recipe name for recipe instance
-    if (recipeName != null) {
-      loadRecipe(pLevel, recipeName);
-      recipeName = null;
+    if (currentRecipe == null && !tank.isEmpty()) {
+      if (recipeName != null) {
+        loadRecipe(pLevel, recipeName);
+      } else if (needsRecipeRecovery) {
+        needsRecipeRecovery = false;
+        recoverRecipe(pLevel);
+      }
     }
   }
 
@@ -602,6 +664,10 @@ public abstract class CastingBlockEntity extends TableBlockEntity implements Wor
     super.loadAdditional(tags, provider);
     tank.readFromTag(tags.getCompound(TAG_TANK), provider);
     timer = tags.getInt(TAG_TIMER);
+    currentRecipe = null;
+    recipeName = null;
+    coolingTime = -1;
+    needsRecipeRecovery = false;
     if (tags.contains(TAG_RECIPE, CompoundTag.TAG_STRING)) {
       ResourceLocation name = ResourceLocation.parse(tags.getString(TAG_RECIPE));
       // if we have a level, fetch the recipe
@@ -610,6 +676,12 @@ public abstract class CastingBlockEntity extends TableBlockEntity implements Wor
       } else {
         // otherwise fetch the recipe when the level is set
         recipeName = name;
+      }
+    } else if (!tank.isEmpty()) {
+      if (level != null) {
+        recoverRecipe(level);
+      } else {
+        needsRecipeRecovery = true;
       }
     }
     lastRedstone = tags.getBoolean(TAG_REDSTONE);

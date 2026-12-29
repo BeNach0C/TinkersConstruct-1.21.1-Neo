@@ -56,11 +56,6 @@ public class FaucetBlockEntity extends MantleBlockEntity {
   /** Used for pulse detection */
   private boolean lastRedstoneState = false;
 
-  /** Fluid handler of the input to the faucet */
-  private IFluidHandler inputHandler;
-  /** Fluid handler of the output from the faucet */
-  private IFluidHandler outputHandler;
-
   public FaucetBlockEntity(BlockPos pos, BlockState state) {
     this(TinkerSmeltery.faucet.get(), pos, state);
   }
@@ -91,10 +86,7 @@ public class FaucetBlockEntity extends MantleBlockEntity {
    */
   @Nullable
   private IFluidHandler getInputHandler() {
-    if (inputHandler == null) {
-      inputHandler = findFluidHandler(getBlockState().getValue(FACING).getOpposite());
-    }
-    return inputHandler;
+    return findFluidHandler(getBlockState().getValue(FACING).getOpposite());
   }
 
   /**
@@ -103,10 +95,7 @@ public class FaucetBlockEntity extends MantleBlockEntity {
    */
   @Nullable
   private IFluidHandler getOutputHandler() {
-    if (outputHandler == null) {
-      outputHandler = findFluidHandler(Direction.DOWN);
-    }
-    return outputHandler;
+    return findFluidHandler(Direction.DOWN);
   }
 
   /**
@@ -114,13 +103,7 @@ public class FaucetBlockEntity extends MantleBlockEntity {
    * @param neighbor  Neighbor position that changed
    */
   public void neighborChanged(BlockPos neighbor) {
-    // if the neighbor was below us, remove output
-    if (worldPosition.equals(neighbor.above())) {
-      outputHandler = null;
-      // neighbor behind us
-    } else if (worldPosition.equals(neighbor.relative(getBlockState().getValue(FACING)))) {
-      inputHandler = null;
-    }
+    // Fluid handlers are queried directly in 1.21.1 to avoid stale capability references
   }
 
 
@@ -240,16 +223,15 @@ public class FaucetBlockEntity extends MantleBlockEntity {
           }
         }
       }
-
-      // if powered, keep faucet running
-      if (lastRedstoneState) {
-        // sync if either we were not pouring before (particle effects), or if the client thinks we have fluid
-        if (execute && (faucetState == FaucetState.OFF || !renderFluid.isFluidEqual(FluidStack.EMPTY))) {
-          syncToClient(FluidStack.EMPTY, true);
-        }
-        faucetState = FaucetState.POWERED;
-        return false;
+    }
+    // if powered, keep faucet running even if input/output chunk is temporarily unavailable
+    if (lastRedstoneState) {
+      // sync if either we were not pouring before (particle effects), or if the client thinks we have fluid
+      if (execute && (faucetState == FaucetState.OFF || !renderFluid.isFluidEqual(FluidStack.EMPTY))) {
+        syncToClient(FluidStack.EMPTY, true);
       }
+      faucetState = FaucetState.POWERED;
+      return false;
     }
     // reset if not powered, or if nothing to do
     if (execute) {
