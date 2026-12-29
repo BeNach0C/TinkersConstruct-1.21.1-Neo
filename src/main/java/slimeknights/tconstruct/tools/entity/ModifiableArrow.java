@@ -54,14 +54,22 @@ public class ModifiableArrow extends AbstractArrow implements ToolProjectile, Re
   }
 
   public ModifiableArrow(Level level, LivingEntity shooter) {
-    super(TinkerTools.materialArrow.get(), shooter, level, ItemStack.EMPTY, ItemStack.EMPTY);
+    this(level, shooter, ItemStack.EMPTY, null);
+  }
+
+  public ModifiableArrow(Level level, LivingEntity shooter, ItemStack pickupItemStack, @Nullable ItemStack weapon) {
+    super(TinkerTools.materialArrow.get(), shooter, level,
+      pickupItemStack.isEmpty() ? new ItemStack(TinkerTools.arrow) : pickupItemStack.copyWithCount(1),
+      weapon != null && !weapon.isEmpty() ? weapon : null);
   }
 
 
   /* Stack */
 
   @Override
-  protected ItemStack getDefaultPickupItem() { return stack.copy(); }
+  protected ItemStack getDefaultPickupItem() {
+    return (stack == null || stack.isEmpty()) ? new ItemStack(TinkerTools.arrow) : stack.copy();
+  }
   @Override
   public ItemStack getPickupItem() {
     return stack.copy();

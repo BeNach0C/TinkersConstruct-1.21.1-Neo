@@ -482,11 +482,14 @@ public final class TinkerSmeltery extends TinkerModule {
     event.registerBlockEntity(net.neoforged.neoforge.capabilities.Capabilities.FluidHandler.BLOCK, castingTank.get(), (be, side) -> be.getTank());
     event.registerBlockEntity(net.neoforged.neoforge.capabilities.Capabilities.FluidHandler.BLOCK, melter.get(), (be, side) -> be.getTank());
     event.registerBlockEntity(net.neoforged.neoforge.capabilities.Capabilities.FluidHandler.BLOCK, alloyer.get(), (be, side) -> be.getTank());
+    event.registerBlockEntity(net.neoforged.neoforge.capabilities.Capabilities.FluidHandler.BLOCK, smeltery.get(), (be, side) -> be.getTank());
+    event.registerBlockEntity(net.neoforged.neoforge.capabilities.Capabilities.FluidHandler.BLOCK, foundry.get(), (be, side) -> be.getTank());
     event.registerBlockEntity(net.neoforged.neoforge.capabilities.Capabilities.FluidHandler.BLOCK, basin.get(), (be, side) -> be.getTank());
     event.registerBlockEntity(net.neoforged.neoforge.capabilities.Capabilities.FluidHandler.BLOCK, table.get(), (be, side) -> be.getTank());
     event.registerBlockEntity(net.neoforged.neoforge.capabilities.Capabilities.FluidHandler.BLOCK, channel.get(), (be, side) -> be.getFluidHandler(side));
     event.registerBlockEntity(net.neoforged.neoforge.capabilities.Capabilities.FluidHandler.BLOCK, filterPipeEntity.get(), (be, side) -> be.getFluidHandler(side));
     event.registerBlockEntity(net.neoforged.neoforge.capabilities.Capabilities.FluidHandler.BLOCK, drain.get(), (be, side) -> be.getCachedCapability());
+    event.registerBlockEntity(net.neoforged.neoforge.capabilities.Capabilities.FluidHandler.BLOCK, duct.get(), (be, side) -> be.getCachedCapability());
 
     // Item handlers
     event.registerBlockEntity(net.neoforged.neoforge.capabilities.Capabilities.ItemHandler.BLOCK, melter.get(), (be, side) -> be.getItemHandler());

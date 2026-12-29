@@ -42,11 +42,14 @@ public class CrystalshotItem extends ArrowItem {
 
   @Override
   public AbstractArrow createArrow(Level pLevel, ItemStack pStack, LivingEntity pShooter, @javax.annotation.Nullable ItemStack weapon) {
-    CrystalshotEntity arrow = new CrystalshotEntity(pLevel, pShooter);
+    CrystalshotEntity arrow = new CrystalshotEntity(pLevel, pShooter, pStack, weapon);
     String variant = "random";
-    net.minecraft.nbt.CompoundTag tag = null; /* pStack.getTag(); */
-    if (tag != null && tag.contains(TAG_VARIANT, Tag.TAG_STRING)) {
-      variant = tag.getString(TAG_VARIANT);
+    net.minecraft.world.item.component.CustomData customData = pStack.get(net.minecraft.core.component.DataComponents.CUSTOM_DATA);
+    if (customData != null) {
+      CompoundTag tag = customData.copyTag();
+      if (tag.contains(TAG_VARIANT, Tag.TAG_STRING)) {
+        variant = tag.getString(TAG_VARIANT);
+      }
     }
     if ("random".equals(variant)) {
       variant = RANDOM_VARIANTS.get(pShooter.getRandom().nextInt(RANDOM_VARIANTS.size()));
@@ -62,7 +65,8 @@ public class CrystalshotItem extends ArrowItem {
   /** Creates a crystal shot with the given variant */
   public static ItemStack withVariant(String variant, int size) {
     ItemStack stack = new ItemStack(TinkerTools.crystalshotItem, size);
-    /* stack.getOrCreateTag().putString(TAG_VARIANT, variant); */
+    stack.update(net.minecraft.core.component.DataComponents.CUSTOM_DATA, net.minecraft.world.item.component.CustomData.EMPTY,
+      customData -> customData.update(tag -> tag.putString(TAG_VARIANT, variant)));
     return stack;
   }
 
@@ -75,7 +79,13 @@ public class CrystalshotItem extends ArrowItem {
     }
 
     public CrystalshotEntity(Level level, LivingEntity shooter) {
-      super(TinkerTools.crystalshotEntity.get(), shooter, level, net.minecraft.world.item.ItemStack.EMPTY, net.minecraft.world.item.ItemStack.EMPTY);
+      this(level, shooter, ItemStack.EMPTY, null);
+    }
+
+    public CrystalshotEntity(Level level, LivingEntity shooter, ItemStack pickupItemStack, @javax.annotation.Nullable ItemStack weapon) {
+      super(TinkerTools.crystalshotEntity.get(), shooter, level,
+        pickupItemStack.isEmpty() ? new ItemStack(TinkerTools.crystalshotItem) : pickupItemStack.copyWithCount(1),
+        weapon != null && !weapon.isEmpty() ? weapon : null);
       this.setSoundEvent(Sounds.CRYSTALSHOT.getSound());
     }
 
@@ -86,7 +96,7 @@ public class CrystalshotItem extends ArrowItem {
       }
     }
 
-    @Override protected net.minecraft.world.item.ItemStack getDefaultPickupItem() { return net.minecraft.world.item.ItemStack.EMPTY; }
+    @Override protected net.minecraft.world.item.ItemStack getDefaultPickupItem() { return new ItemStack(TinkerTools.crystalshotItem); }
     @Override protected void defineSynchedData(net.minecraft.network.syncher.SynchedEntityData.Builder builder) { super.defineSynchedData(builder); builder.define(SYNC_VARIANT, ""); }
 
     /** Gets the texture variant of this shot */
