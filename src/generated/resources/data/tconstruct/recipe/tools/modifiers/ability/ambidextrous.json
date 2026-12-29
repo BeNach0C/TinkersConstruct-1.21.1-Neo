@@ -13,10 +13,10 @@
       "item": "minecraft:leather"
     },
     {
-      "tag": "forge:string"
+      "tag": "c:strings"
     },
     {
-      "tag": "forge:string"
+      "tag": "c:strings"
     }
   ],
   "level": 1,

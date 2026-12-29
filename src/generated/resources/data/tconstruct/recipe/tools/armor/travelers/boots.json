@@ -41,7 +41,7 @@
       "value": 1.0
     },
     "s": {
-      "tag": "forge:string"
+      "tag": "c:strings"
     }
   },
   "parts": "cl",

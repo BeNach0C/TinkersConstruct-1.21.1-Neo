@@ -80,6 +80,7 @@ import slimeknights.tconstruct.smeltery.block.CastingTableBlock;
 import slimeknights.tconstruct.smeltery.block.CastingTankBlock;
 import slimeknights.tconstruct.smeltery.block.ChannelBlock;
 import slimeknights.tconstruct.smeltery.block.FaucetBlock;
+import slimeknights.tconstruct.smeltery.block.FilterPipeBlock;
 import slimeknights.tconstruct.smeltery.block.FluidCannonBlock;
 import slimeknights.tconstruct.smeltery.block.KnightMetalFluidCannonBlock;
 import slimeknights.tconstruct.smeltery.block.ProxyTankBlock;
@@ -106,6 +107,7 @@ import slimeknights.tconstruct.smeltery.block.entity.CastingBlockEntity;
 import slimeknights.tconstruct.smeltery.block.entity.CastingTankBlockEntity;
 import slimeknights.tconstruct.smeltery.block.entity.ChannelBlockEntity;
 import slimeknights.tconstruct.smeltery.block.entity.FaucetBlockEntity;
+import slimeknights.tconstruct.smeltery.block.entity.FilterPipeBlockEntity;
 import slimeknights.tconstruct.smeltery.block.entity.FluidCannonBlockEntity;
 import slimeknights.tconstruct.smeltery.block.entity.GaugeBlockEntity;
 import slimeknights.tconstruct.smeltery.block.entity.HeaterBlockEntity;
@@ -127,6 +129,7 @@ import slimeknights.tconstruct.smeltery.item.CopperCanItem;
 import slimeknights.tconstruct.smeltery.item.DummyMaterialItem;
 import slimeknights.tconstruct.smeltery.item.TankItem;
 import slimeknights.tconstruct.smeltery.menu.AlloyerContainerMenu;
+import slimeknights.tconstruct.smeltery.menu.FilterPipeMenu;
 import slimeknights.tconstruct.smeltery.menu.HeatingStructureContainerMenu;
 import slimeknights.tconstruct.smeltery.menu.MelterContainerMenu;
 import slimeknights.tconstruct.smeltery.menu.SingleItemContainerMenu;
@@ -239,6 +242,7 @@ public final class TinkerSmeltery extends TinkerModule {
   public static final ItemObject<SearedLadderBlock> searedLadder, scorchedLadder;
   public static final ItemObject<FaucetBlock> searedFaucet, scorchedFaucet;
   public static final ItemObject<ChannelBlock> searedChannel, scorchedChannel;
+  public static final ItemObject<FilterPipeBlock> filterPipe;
   public static final ItemObject<CastingBasinBlock> searedBasin, scorchedBasin;
   public static final ItemObject<CastingTableBlock> searedTable, scorchedTable;
   public static final ItemObject<ProxyTankBlock> scorchedProxyTank;
@@ -247,6 +251,7 @@ public final class TinkerSmeltery extends TinkerModule {
     searedLadder = BLOCKS.register("seared_ladder", () -> new SearedLadderBlock(seared), TOOLTIP_BLOCK_ITEM);
     searedFaucet = BLOCKS.register("seared_faucet", () -> new FaucetBlock(seared), TOOLTIP_BLOCK_ITEM);
     searedChannel = BLOCKS.register("seared_channel", () -> new ChannelBlock(seared), TOOLTIP_BLOCK_ITEM);
+    filterPipe = BLOCKS.register("filter_pipe", () -> new FilterPipeBlock(seared), TOOLTIP_BLOCK_ITEM);
     searedBasin = BLOCKS.register("seared_basin", () -> new CastingBasinBlock(seared, false), TOOLTIP_BLOCK_ITEM);
     searedTable = BLOCKS.register("seared_table", () -> new CastingTableBlock(seared, false), TOOLTIP_BLOCK_ITEM);
 
@@ -342,6 +347,7 @@ public final class TinkerSmeltery extends TinkerModule {
   // fluid transfer
   public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<FaucetBlockEntity>> faucet = BLOCK_ENTITIES.register("faucet", FaucetBlockEntity::new, set -> set.add(searedFaucet.get(), scorchedFaucet.get()));
   public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ChannelBlockEntity>> channel = BLOCK_ENTITIES.register("channel", ChannelBlockEntity::new, set -> set.add(searedChannel.get(), scorchedChannel.get()));
+  public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<FilterPipeBlockEntity>> filterPipeEntity = BLOCK_ENTITIES.register("filter_pipe", FilterPipeBlockEntity::new, filterPipe);
   public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<GaugeBlockEntity>> gauge = BLOCK_ENTITIES.register("gauge", GaugeBlockEntity::new, obsidianGauge);
   // casting
   public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CastingBlockEntity>> basin = BLOCK_ENTITIES.register("basin", CastingBlockEntity.Basin::new, set -> set.add(searedBasin.get(), scorchedBasin.get()));
@@ -466,6 +472,7 @@ public final class TinkerSmeltery extends TinkerModule {
   public static final DeferredHolder<MenuType<?>, MenuType<HeatingStructureContainerMenu>> smelteryContainer = MENUS.register("smeltery", HeatingStructureContainerMenu::new);
   public static final DeferredHolder<MenuType<?>, MenuType<SingleItemContainerMenu>> singleItemContainer = MENUS.register("single_item", SingleItemContainerMenu::new);
   public static final DeferredHolder<MenuType<?>, MenuType<AlloyerContainerMenu>> alloyerContainer = MENUS.register("alloyer", AlloyerContainerMenu::new);
+  public static final DeferredHolder<MenuType<?>, MenuType<FilterPipeMenu>> filterPipeContainer = MENUS.register("filter_pipe", FilterPipeMenu::new);
 
   @SubscribeEvent
   void registerCapabilities(final net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent event) {
@@ -475,11 +482,10 @@ public final class TinkerSmeltery extends TinkerModule {
     event.registerBlockEntity(net.neoforged.neoforge.capabilities.Capabilities.FluidHandler.BLOCK, castingTank.get(), (be, side) -> be.getTank());
     event.registerBlockEntity(net.neoforged.neoforge.capabilities.Capabilities.FluidHandler.BLOCK, melter.get(), (be, side) -> be.getTank());
     event.registerBlockEntity(net.neoforged.neoforge.capabilities.Capabilities.FluidHandler.BLOCK, alloyer.get(), (be, side) -> be.getTank());
-    event.registerBlockEntity(net.neoforged.neoforge.capabilities.Capabilities.FluidHandler.BLOCK, smeltery.get(), (be, side) -> be.getTank());
-    event.registerBlockEntity(net.neoforged.neoforge.capabilities.Capabilities.FluidHandler.BLOCK, foundry.get(), (be, side) -> be.getTank());
     event.registerBlockEntity(net.neoforged.neoforge.capabilities.Capabilities.FluidHandler.BLOCK, basin.get(), (be, side) -> be.getTank());
     event.registerBlockEntity(net.neoforged.neoforge.capabilities.Capabilities.FluidHandler.BLOCK, table.get(), (be, side) -> be.getTank());
     event.registerBlockEntity(net.neoforged.neoforge.capabilities.Capabilities.FluidHandler.BLOCK, channel.get(), (be, side) -> be.getFluidHandler(side));
+    event.registerBlockEntity(net.neoforged.neoforge.capabilities.Capabilities.FluidHandler.BLOCK, filterPipeEntity.get(), (be, side) -> be.getFluidHandler(side));
     event.registerBlockEntity(net.neoforged.neoforge.capabilities.Capabilities.FluidHandler.BLOCK, drain.get(), (be, side) -> be.getCachedCapability());
 
     // Item handlers
@@ -560,6 +566,7 @@ public final class TinkerSmeltery extends TinkerModule {
     output.accept(scorchedFaucet);
     output.accept(searedChannel);
     output.accept(scorchedChannel);
+    output.accept(filterPipe);
     // casting
     output.accept(searedTable);
     output.accept(scorchedTable);

@@ -28,6 +28,7 @@ import slimeknights.tconstruct.smeltery.client.render.ProxyTankBlockEntityRender
 import slimeknights.tconstruct.smeltery.client.render.TankBlockEntityRenderer;
 import slimeknights.tconstruct.smeltery.client.render.TankInventoryBlockEntityRenderer;
 import slimeknights.tconstruct.smeltery.client.screen.AlloyerScreen;
+import slimeknights.tconstruct.smeltery.client.screen.FilterPipeScreen;
 import slimeknights.tconstruct.smeltery.client.screen.HeatingStructureScreen;
 import slimeknights.tconstruct.smeltery.client.screen.MelterScreen;
 import slimeknights.tconstruct.smeltery.client.screen.SingleItemScreenFactory;
@@ -64,6 +65,7 @@ public class SmelteryClientEvents extends ClientEventBase {
     event.register(TinkerSmeltery.smelteryContainer.get(), HeatingStructureScreen::new);
     event.register(TinkerSmeltery.singleItemContainer.get(), new SingleItemScreenFactory());
     event.register(TinkerSmeltery.alloyerContainer.get(), AlloyerScreen::new);
+    event.register(TinkerSmeltery.filterPipeContainer.get(), FilterPipeScreen::new);
   }
 
   @SubscribeEvent

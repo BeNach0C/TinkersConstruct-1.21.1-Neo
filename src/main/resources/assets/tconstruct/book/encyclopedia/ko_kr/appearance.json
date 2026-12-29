@@ -1,6 +1,7 @@
 {
   "title": "팅커 백과사전",
   "subtitle": "셀레나 지음",
+  "uniformFont": true,
   "drawSectionListText": true,
   "coverColor": 0xA96D4C,
   "largePageTitles": false,

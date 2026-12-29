@@ -734,6 +734,10 @@
   "fluid.tconstruct.flowing_molten_rose_gold": "Flowing Molten Rose Gold",
   "item.tconstruct.molten_rose_gold_bucket": "Molten Rose Gold Bucket",
   "fluid.tconstruct.molten_rose_gold.fluid_effect": "Molten rose gold lets you lose a small amount of health for a temporary edge.",
+  "block.tconstruct.hot_rose_gold_fluid": "Hot Rose Gold",
+  "fluid.tconstruct.hot_rose_gold": "Hot Rose Gold",
+  "fluid.tconstruct.flowing_hot_rose_gold": "Flowing Hot Rose Gold",
+  "item.tconstruct.hot_rose_gold_bucket": "Hot Rose Gold Bucket",
 
   "block.tconstruct.molten_pig_iron_fluid": "Molten Pig Iron",
   "fluid.tconstruct.molten_pig_iron": "Molten Pig Iron",
@@ -1380,6 +1384,7 @@
   "gui.tconstruct.tank.bucket.clickable": "Click to toggle fluid transfer mode",
 
   "gui.tconstruct.duct": "Duct",
+  "gui.tconstruct.filter_pipe": "Filter Pipe",
 
   "multiblock.tconstruct.generic.no_attempt": "Structure detection has not yet run, this is normally a bug with the mod",
   "multiblock.tconstruct.generic.not_loaded": "Structure is outside the loaded area, this is normally a bug with the mod",
@@ -1464,6 +1469,8 @@
   "block.tconstruct.seared_faucet.tooltip": "Drains liquids from Smelteries and Tanks",
   "block.tconstruct.seared_channel": "Seared Channel",
   "block.tconstruct.seared_channel.tooltip": "Distributes fluids poured from a faucet above.",
+  "block.tconstruct.filter_pipe": "Filter Pipe",
+  "block.tconstruct.filter_pipe.tooltip": "Filters fluids by exit side using buckets; empty exits allow all fluids",
 
   "block.tconstruct.seared_basin": "Seared Casting Basin",
   "block.tconstruct.seared_basin.tooltip": "Cast items using molten metals from a Smeltery",

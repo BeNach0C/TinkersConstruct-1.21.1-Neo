@@ -2102,6 +2102,8 @@ public class SmelteryRecipeProvider extends BaseRecipeProvider implements ISmelt
                         .save(consumer, modResource(headFolder + "zombie"));
     // drowned drop copper instead
     EntityMeltingRecipeBuilder.melting(EntityIngredient.of(TinkerTags.EntityTypes.MELTABLE_DROWNED), TinkerFluids.moltenCopper.result(FluidValues.NUGGET), 4)
+                              .foundryResult(TinkerFluids.moltenCopper.result(90))
+                              .foundryResult(TinkerFluids.moltenGold.result(10))
                               .save(consumer, modResource(folder + "drowned"));
     MeltingRecipeBuilder.melting(Ingredient.of(TinkerWorld.heads.get(TinkerHeadType.DROWNED)), TinkerFluids.moltenCopper, FluidValues.INGOT)
                         .save(consumer, modResource(headFolder + "drowned"));

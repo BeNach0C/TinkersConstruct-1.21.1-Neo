@@ -1,6 +1,7 @@
 {
   "title": "팅커스 장치",
   "subtitle": "멜빈 지음",
+  "uniformFont": true,
   "drawSectionListText": true,
   "coverColor": 0x42BAC2,
   "largePageTitles": false,

@@ -1,8 +1,13 @@
 {
   "type": "tconstruct:material",
-  "ingredient": {
-    "tag": "forge:leather"
-  },
+  "ingredient": [
+    {
+      "tag": "forge:leather"
+    },
+    {
+      "item": "minecraft:leather"
+    }
+  ],
   "material": "tconstruct:leather",
   "needed": 1,
   "value": 1

@@ -260,6 +260,7 @@ public final class MaterialRegistry {
       // note it will still send the packet if another client connects in LAN
       fullyLoaded = true;
       NeoForge.EVENT_BUS.post(new MaterialsLoadedEvent());
+    } else {
       TinkerNetwork network = TinkerNetwork.getInstance();
       for (ISimplePacket packet : packets) {
         network.sendTo(packet, player);

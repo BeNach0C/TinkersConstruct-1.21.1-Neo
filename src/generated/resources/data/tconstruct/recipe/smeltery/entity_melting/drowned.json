@@ -7,5 +7,15 @@
   "result": {
     "amount": 10,
     "tag": "forge:molten_copper"
-  }
+  },
+  "foundry_results": [
+    {
+      "amount": 90,
+      "tag": "forge:molten_copper"
+    },
+    {
+      "amount": 10,
+      "tag": "forge:molten_gold"
+    }
+  ]
 }

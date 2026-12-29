@@ -56,6 +56,9 @@ public record TankInteractionModule(@Nullable InteractionSource source) implemen
 
     Level world = context.getLevel();
     BlockPos target = context.getClickedPos();
+    if (world.getBlockState(target).getBlock() instanceof slimeknights.tconstruct.smeltery.block.controller.ControllerBlock) {
+      return InteractionResult.PASS;
+    }
     // must have a TE that has a fluid handler capability
     BlockEntity te = world.getBlockEntity(target);
     if (te == null) {

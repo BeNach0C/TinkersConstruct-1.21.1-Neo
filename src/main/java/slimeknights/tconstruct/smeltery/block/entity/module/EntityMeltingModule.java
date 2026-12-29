@@ -41,12 +41,14 @@ public class EntityMeltingModule {
   private final Function<ItemStack, ItemStack> insertFunction;
   /** Function that returns the bounds to check for entities */
   private final Supplier<AABB> bounds;
-  public EntityMeltingModule(MantleBlockEntity parent, IFluidHandler tank, BooleanSupplier canMeltEntities, Function<ItemStack, ItemStack> insertFunction, Supplier<AABB> bounds) {
+  private final BooleanSupplier foundry;
+  public EntityMeltingModule(MantleBlockEntity parent, IFluidHandler tank, BooleanSupplier canMeltEntities, Function<ItemStack, ItemStack> insertFunction, Supplier<AABB> bounds, BooleanSupplier foundry) {
     this.parent = parent;
     this.tank = tank;
     this.canMeltEntities = canMeltEntities;
     this.insertFunction = insertFunction;
     this.bounds = bounds;
+    this.foundry = foundry;
   }
 
 
@@ -173,9 +175,16 @@ public class EntityMeltingModule {
           }
 
           // if the entity is successfully damaged, fill the tank with fluid
+          float healthBefore = living.getHealth();
           if (entity.hurt(entity.fireImmune() ? smelteryMagic() : smelteryHeat(), damage)) {
-            // its fine if we don't fill it all, leftover fluid is just lost
-            tank.fill(fluid, FluidAction.EXECUTE);
+            if (foundry.getAsBoolean() && recipe != null && recipe.hasFoundryResults()) {
+              for (FluidStack output : recipe.getFoundryOutput(living, healthBefore, living.getHealth())) {
+                tank.fill(output, FluidAction.EXECUTE);
+              }
+            } else {
+              // its fine if we don't fill it all, leftover fluid is just lost
+              tank.fill(fluid, FluidAction.EXECUTE);
+            }
             melted = true;
           }
         }

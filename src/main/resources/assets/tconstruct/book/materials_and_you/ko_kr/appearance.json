@@ -1,6 +1,7 @@
 {
   "title": "당신을 위한 재료 길잡이",
   "subtitle": "셀레나 지음",
+  "uniformFont": true,
   "drawSectionListText": true,
   "coverColor": 0xffce85,
   "largePageTitles": false,

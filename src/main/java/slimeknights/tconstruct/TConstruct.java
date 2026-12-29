@@ -21,6 +21,7 @@ import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
+import net.neoforged.fml.event.lifecycle.FMLLoadCompleteEvent;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import slimeknights.mantle.registration.RegistrationHelper;
@@ -39,6 +40,7 @@ import slimeknights.tconstruct.library.tools.capability.TinkerDataCapability.Tin
 import slimeknights.tconstruct.library.tools.definition.ToolDefinitionLoader;
 import slimeknights.tconstruct.library.tools.layout.StationSlotLayoutLoader;
 import slimeknights.tconstruct.library.utils.Util;
+import slimeknights.tconstruct.plugin.BuildCraftCompat;
 // import slimeknights.tconstruct.plugin.DietPlugin;
 // import slimeknights.tconstruct.plugin.DummmmmmyPlugin;
 // import slimeknights.tconstruct.plugin.ImmersiveEngineeringPlugin;
@@ -147,6 +149,11 @@ public class TConstruct {
   static void commonSetup(final FMLCommonSetupEvent event) {
     ToolDefinitionLoader.init();
     StationSlotLayoutLoader.init();
+  }
+
+  @SubscribeEvent
+  static void loadComplete(final FMLLoadCompleteEvent event) {
+    BuildCraftCompat.register(event);
   }
 
   @SubscribeEvent

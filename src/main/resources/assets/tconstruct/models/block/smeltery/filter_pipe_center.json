@@ -1,0 +1,21 @@
+{
+  "textures": {
+    "particle": "tconstruct:block/smeltery/seared/bricks",
+    "hub": "tconstruct:block/smeltery/seared/paver",
+    "trim": "tconstruct:block/smeltery/seared/bricks"
+  },
+  "elements": [
+    {
+      "from": [4, 4, 4],
+      "to": [12, 12, 12],
+      "faces": {
+        "north": { "uv": [4, 4, 12, 12], "texture": "#hub" },
+        "south": { "uv": [4, 4, 12, 12], "texture": "#hub" },
+        "west":  { "uv": [4, 4, 12, 12], "texture": "#hub" },
+        "east":  { "uv": [4, 4, 12, 12], "texture": "#hub" },
+        "up":    { "uv": [4, 4, 12, 12], "texture": "#trim" },
+        "down":  { "uv": [4, 4, 12, 12], "texture": "#trim" }
+      }
+    }
+  ]
+}

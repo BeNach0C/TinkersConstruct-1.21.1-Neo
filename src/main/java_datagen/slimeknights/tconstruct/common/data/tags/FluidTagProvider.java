@@ -61,6 +61,7 @@ public class FluidTagProvider extends FluidTagsProvider {
     fluidTag(TinkerFluids.moltenSlimesteel);
     fluidTag(TinkerFluids.moltenAmethystBronze);
     fluidTag(TinkerFluids.moltenRoseGold);
+    fluidTag(TinkerFluids.hotRoseGold);
     fluidTag(TinkerFluids.moltenPigIron);
     // nether alloys
     fluidTag(TinkerFluids.moltenManyullyn);

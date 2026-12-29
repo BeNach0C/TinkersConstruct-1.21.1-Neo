@@ -43,6 +43,7 @@ import slimeknights.tconstruct.world.TinkerWorld;
 import slimeknights.tconstruct.world.block.DirtType;
 import slimeknights.tconstruct.world.block.FoliageType;
 
+import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Consumer;
 import java.util.function.Function;
@@ -164,6 +165,7 @@ public class ItemTagProvider extends ItemTagsProvider {
 
     this.tag(Tags.Items.INGOTS).add(TinkerSmeltery.searedBrick.get(), TinkerSmeltery.scorchedBrick.get(), TinkerToolParts.fakeIngot.get()).addTag(TinkerTags.Items.INGOTS_NETHERITE_SCRAP);
     this.tag(Tags.Items.NUGGETS).addTags(TinkerTags.Items.NUGGETS_COPPER, TinkerTags.Items.NUGGETS_NETHERITE, TinkerTags.Items.NUGGETS_NETHERITE_SCRAP);
+    addGalacticraftPlateTags();
     this.tag(TinkerTags.Items.BONES).add(Items.BONE);
     this.tag(TinkerTags.Items.WITHER_BONES).add(TinkerMaterials.necroticBone.get()).addTag(TinkerTags.Items.WEIRD_WITHER_BONES_TAG);
     this.tag(TinkerTags.Items.WEIRD_WITHER_BONES_TAG).add(TinkerMaterials.necroticBone.get());
@@ -272,6 +274,18 @@ public class ItemTagProvider extends ItemTagsProvider {
     );
     for (DirtType dirtType : DirtType.values()) {
       hidden.add(TinkerWorld.slimeGrass.get(dirtType).get(FoliageType.ICHOR).asItem());
+    }
+  }
+
+  private void addGalacticraftPlateTags() {
+    TagKey<Item> plates = TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("forge", "plates"));
+    TagKey<Item> commonPlates = TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("c", "plates"));
+    for (String metal : List.of("copper", "tin", "aluminum", "steel", "bronze", "iron", "meteoric_iron")) {
+      TagKey<Item> commonMetalPlates = TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("c", "plates/" + metal));
+      TagKey<Item> forgePlates = TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("forge", "plates/" + metal));
+      this.tag(commonPlates).addOptionalTag(commonMetalPlates.location());
+      this.tag(plates).addOptionalTag(commonMetalPlates.location());
+      this.tag(forgePlates).addOptionalTag(commonMetalPlates.location());
     }
   }
 

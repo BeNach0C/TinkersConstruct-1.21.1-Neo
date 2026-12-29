@@ -9,6 +9,8 @@ import slimeknights.mantle.recipe.data.AbstractRecipeBuilder;
 import slimeknights.mantle.recipe.helper.FluidOutput;
 import slimeknights.mantle.recipe.ingredient.EntityIngredient;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.function.Consumer;
 
 /** Builder for entity melting recipes */
@@ -17,6 +19,13 @@ public class EntityMeltingRecipeBuilder extends AbstractRecipeBuilder<EntityMelt
   private final EntityIngredient ingredient;
   private final FluidOutput output;
   private final int damage;
+  private final List<FluidOutput> foundryResults = new ArrayList<>();
+
+  /** Adds an output that is distributed over the entity's health in the Foundry only. */
+  public EntityMeltingRecipeBuilder foundryResult(FluidOutput output) {
+    foundryResults.add(output);
+    return this;
+  }
 
   /** Creates a new builder */
   public static EntityMeltingRecipeBuilder melting(EntityIngredient ingredient, FluidStack output, int damage) {
@@ -41,6 +50,6 @@ public class EntityMeltingRecipeBuilder extends AbstractRecipeBuilder<EntityMelt
   @Override
   public void save(RecipeOutput consumer, ResourceLocation id) {
     net.minecraft.advancements.AdvancementHolder advancementId = this.buildOptionalAdvancement(id, "entity_melting");
-    consumer.accept(id, new EntityMeltingRecipe(id, ingredient, output, damage), null);
+    consumer.accept(id, new EntityMeltingRecipe(id, ingredient, output, damage, List.copyOf(foundryResults)), null);
   }
 }

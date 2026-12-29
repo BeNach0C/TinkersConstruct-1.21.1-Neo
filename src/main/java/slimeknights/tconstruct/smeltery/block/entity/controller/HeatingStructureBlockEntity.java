@@ -137,7 +137,11 @@ public abstract class HeatingStructureBlockEntity extends NameableBlockEntity im
 
 
   /** Module handling entity interaction */
-  protected final EntityMeltingModule entityModule = new EntityMeltingModule(this, tank, this::canMeltEntities, this::insertIntoInventory, () -> structure == null ? null : structure.getBounds());
+  protected final EntityMeltingModule entityModule = new EntityMeltingModule(this, tank, this::canMeltEntities, this::insertIntoInventory, () -> structure == null ? null : structure.getBounds(), this::isFoundry);
+
+  protected boolean isFoundry() {
+    return false;
+  }
 
 
   /* Instance data, this data is not written to Tag */

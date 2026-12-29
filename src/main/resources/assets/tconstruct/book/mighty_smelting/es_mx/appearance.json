@@ -1,5 +1,6 @@
 {
   "coverTexture": "tconstruct:book/images/covers/es_mx/mighty_smelting_cover.png",
+  "uniformFont": true,
   "coverColor": -1,
   "bookTexture": "tconstruct:book/images/covers/mighty_smelting_pages.png",
   "arrowColor": -1,

@@ -1,5 +1,6 @@
 {
   "coverTexture": "tconstruct:book/images/covers/ru_ru/fantastic_foundry_cover.png",
+  "uniformFont": true,
   "coverColor": -1,
   "bookTexture": "tconstruct:book/images/covers/fantastic_foundry_pages.png",
   "arrowColor": -1,

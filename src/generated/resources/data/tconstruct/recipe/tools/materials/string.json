@@ -1,8 +1,13 @@
 {
   "type": "tconstruct:material",
-  "ingredient": {
-    "tag": "forge:string"
-  },
+  "ingredient": [
+    {
+      "tag": "c:strings"
+    },
+    {
+      "item": "minecraft:string"
+    }
+  ],
   "material": "tconstruct:string",
   "needed": 4,
   "value": 1

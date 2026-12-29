@@ -1,9 +1,7 @@
 package slimeknights.tconstruct.shared;
 import net.neoforged.fml.common.EventBusSubscriber;
 
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.font.FontManager;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.neoforge.client.event.ModelEvent.RegisterGeometryLoaders;
 import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
@@ -15,6 +13,7 @@ import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import slimeknights.tconstruct.TConstruct;
 import slimeknights.tconstruct.common.ClientEventBase;
 import slimeknights.tconstruct.library.client.book.TinkerBook;
+import slimeknights.mantle.client.screen.book.BookScreen;
 import slimeknights.tconstruct.library.client.model.UniqueGuiModel;
 import slimeknights.tconstruct.library.utils.DomainDisplayName;
 import slimeknights.tconstruct.shared.client.FluidParticle;
@@ -49,6 +48,6 @@ public class CommonsClientEvents extends ClientEventBase {
 
   /** Gets the font renderer for books */
   public static Font unicodeFontRender() {
-    return Minecraft.getInstance().font;
+    return BookScreen.getUniformFont();
   }
 }

@@ -179,6 +179,17 @@ public class InteractionHandler {
 
         // begin interaction
         ToolStack tool = ToolStack.from(chestplate);
+        boolean hasRelevantHook = false;
+        for (ModifierEntry entry : tool.getModifierList()) {
+          if (entry.getModifier().getHooks().hasHook(ModifierHooks.BLOCK_INTERACT)
+              || entry.getModifier().getHooks().hasHook(ModifierHooks.GENERAL_INTERACT)) {
+            hasRelevantHook = true;
+            break;
+          }
+        }
+        if (!hasRelevantHook) {
+          return;
+        }
         InteractionHand hand = event.getHand();
         BlockHitResult trace = event.getHitVec();
         UseOnContext context = new UseOnContext(player, hand, trace);
@@ -200,14 +211,26 @@ public class InteractionHandler {
         Level level = player.level();
         if (useBlock == net.neoforged.neoforge.common.util.TriState.TRUE || (useBlock != net.neoforged.neoforge.common.util.TriState.FALSE
                                          && (!player.isSecondaryUseActive() || player.getItemInHand(Util.getOpposite(hand)).doesSneakBypassUse(level, pos, player)))) {
-          InteractionResult result = level.getBlockState(pos).useWithoutItem(level, player, trace);
-          if (result.consumesAction()) {
+          net.minecraft.world.level.block.state.BlockState state = level.getBlockState(pos);
+          net.minecraft.world.ItemInteractionResult itemResult = state.useItemOn(ItemStack.EMPTY, level, player, hand, trace);
+          if (itemResult.consumesAction()) {
             if (player instanceof ServerPlayer serverPlayer) {
               CriteriaTriggers.ITEM_USED_ON_BLOCK.trigger(serverPlayer, pos, ItemStack.EMPTY);
             }
             event.setCanceled(true);
-            event.setCancellationResult(result);
+            event.setCancellationResult(itemResult.result());
             return;
+          }
+          if (itemResult == net.minecraft.world.ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION && hand == InteractionHand.MAIN_HAND) {
+            InteractionResult result = state.useWithoutItem(level, player, trace);
+            if (result.consumesAction()) {
+              if (player instanceof ServerPlayer serverPlayer) {
+                CriteriaTriggers.DEFAULT_BLOCK_USE.trigger(serverPlayer, pos);
+              }
+              event.setCanceled(true);
+              event.setCancellationResult(result);
+              return;
+            }
           }
         }
 

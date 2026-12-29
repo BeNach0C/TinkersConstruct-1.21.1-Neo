@@ -20,6 +20,7 @@ import slimeknights.tconstruct.library.recipe.TinkerRecipeTypes;
 import slimeknights.tconstruct.smeltery.TinkerSmeltery;
 
 import java.util.Collection;
+import java.util.List;
 
 /**
  * Recipe to melt an entity into a fluid
@@ -31,6 +32,7 @@ public class EntityMeltingRecipe implements ICustomOutputRecipe<net.minecraft.wo
     EntityIngredient.LOADABLE.requiredField("entity", r -> r.ingredient),
     FluidOutput.Loadable.REQUIRED.requiredField("result", r -> r.output),
     IntLoadable.FROM_ONE.defaultField("damage", 2, true, r -> r.damage),
+    FluidOutput.Loadable.REQUIRED.list(0).defaultField("foundry_results", List.of(), r -> r.foundryResults),
     EntityMeltingRecipe::new);
 
   @Getter
@@ -40,6 +42,7 @@ public class EntityMeltingRecipe implements ICustomOutputRecipe<net.minecraft.wo
   private final FluidOutput output;
   @Getter
   private final int damage;
+  private final List<FluidOutput> foundryResults;
   public int getDamage() { return this.damage; }
 
   /**
@@ -63,6 +66,33 @@ public class EntityMeltingRecipe implements ICustomOutputRecipe<net.minecraft.wo
    */
   public FluidStack getOutput(LivingEntity entity) {
     return output.copy();
+  }
+
+  /** Gets Foundry outputs as a fraction of the entity's total health-based yield. */
+  public List<FluidStack> getFoundryOutput(LivingEntity entity, float healthBefore, float healthAfter) {
+    float maxHealth = Math.max(1, entity.getMaxHealth());
+    return foundryResults.stream().map(result -> {
+      FluidStack stack = result.copy();
+      int amount = getFoundryOutputAmount(stack.getAmount(), maxHealth, healthBefore, healthAfter);
+      if (amount == 0) {
+        return FluidStack.EMPTY;
+      }
+      stack.setAmount(amount);
+      return stack;
+    }).filter(stack -> !stack.isEmpty()).toList();
+  }
+
+  static int getFoundryOutputAmount(int totalAmount, float maxHealth, float healthBefore, float healthAfter) {
+    float health = Math.max(1, maxHealth);
+    float progressBefore = Math.max(0, Math.min(1, (health - healthBefore) / health));
+    float progressAfter = Math.max(0, Math.min(1, (health - healthAfter) / health));
+    int amountBefore = Math.round(totalAmount * progressBefore);
+    int amountAfter = Math.round(totalAmount * progressAfter);
+    return Math.max(0, amountAfter - amountBefore);
+  }
+
+  public boolean hasFoundryResults() {
+    return !foundryResults.isEmpty();
   }
 
   /**

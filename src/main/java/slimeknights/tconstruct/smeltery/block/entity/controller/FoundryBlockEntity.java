@@ -36,6 +36,10 @@ public class FoundryBlockEntity extends HeatingStructureBlockEntity {
     return new FoundryMultiblock(this);
   }
 
+  @Override
+  protected boolean isFoundry() {
+    return true;
+  }
 
   @Override
   protected MeltingModuleInventory createMeltingInventory() {

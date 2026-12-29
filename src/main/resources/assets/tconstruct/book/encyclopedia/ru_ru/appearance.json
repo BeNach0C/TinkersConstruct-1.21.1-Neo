@@ -1,5 +1,6 @@
 {
   "coverTexture": "tconstruct:book/images/covers/ru_ru/encyclopedia_cover.png",
+  "uniformFont": true,
   "coverColor": -1,
   "bookTexture": "tconstruct:book/images/covers/encyclopedia_pages.png",
   "arrowColor": -1,
